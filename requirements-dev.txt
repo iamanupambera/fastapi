@@ -1,0 +1,15 @@
+# Development-only dependencies
+# Equivalent to NestJS: devDependencies in package.json
+# Install: pip install -r requirements-dev.txt
+
+-r requirements.txt
+
+# Testing
+pytest>=9.0.0
+httpx>=0.28.0
+
+# Linting & Formatting
+ruff>=0.12.0
+
+# Pre-commit hooks
+pre-commit>=4.0.0
