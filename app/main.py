@@ -24,7 +24,7 @@ from app.core.middleware import (
     SecurityHeadersMiddleware,
 )
 from app.core.rate_limit import RateLimitMiddleware
-from app.routers import health, user, task
+from app.routers import health, task, user
 
 
 @asynccontextmanager
@@ -46,7 +46,9 @@ async def lifespan(app: FastAPI):
     try:
         signal.signal(signal.SIGTERM, handle_shutdown)
     except ValueError:
-        logger.warning("Could not register SIGTERM signal handler. This is expected if running in a non-main thread (e.g. testing).")
+        logger.warning(
+            "Could not register SIGTERM signal handler. This is expected if running in a non-main thread (e.g. testing)."
+        )
 
     yield
 

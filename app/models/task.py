@@ -1,5 +1,5 @@
 class Task:
-    def __init__(self, id: str, title: str, description: str) -> None: 
+    def __init__(self, id: str, title: str, description: str) -> None:
         self.id = id
         self.title = title
         self.description = description

@@ -39,7 +39,13 @@ def get_all_tasks(
         ),
     )
 
-@router.post('/', response_model=ApiResponse, status_code=status.HTTP_201_CREATED, summary="Create a new task")
+
+@router.post(
+    "/",
+    response_model=ApiResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a new task",
+)
 def create_task(data: CreateTask, service: TaskService = Depends(get_task_service)):
     task = service.create(data)
     return ApiResponse(
@@ -47,8 +53,14 @@ def create_task(data: CreateTask, service: TaskService = Depends(get_task_servic
         message="Task created successfully",
         data=task.to_dict(),
     )
-    
-@router.get('/{task_id}', response_model = ApiResponse, status_code = status.HTTP_200_OK, summary = "Get a task by ID")
+
+
+@router.get(
+    "/{task_id}",
+    response_model=ApiResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Get a task by ID",
+)
 def get_task_by_id(task_id: str, service: TaskService = Depends(get_task_service)):
     task = service.get_by_id(task_id)
     return ApiResponse(
@@ -56,8 +68,14 @@ def get_task_by_id(task_id: str, service: TaskService = Depends(get_task_service
         message="Task retrieved successfully",
         data=task.to_dict(),
     )
-    
-@router.put('/{task_id}', response_model = ApiResponse, status_code = status.HTTP_200_OK, summary = "Update a task")
+
+
+@router.put(
+    "/{task_id}",
+    response_model=ApiResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Update a task",
+)
 def update_task(task_id: str, data: UpdateTask, service: TaskService = Depends(get_task_service)):
     task = service.update(task_id, data)
     return ApiResponse(
@@ -65,3 +83,12 @@ def update_task(task_id: str, data: UpdateTask, service: TaskService = Depends(g
         message="Task updated successfully",
         data=task.to_dict(),
     )
+
+
+@router.delete(
+    "/{task_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete a task",
+)
+def delete_task(task_id: str, service: TaskService = Depends(get_task_service)):
+    service.delete(task_id)
