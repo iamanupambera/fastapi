@@ -1,23 +1,29 @@
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.models.task import Task
 
 
 class TaskRepository:
-    def __init__(self):
-        self.__store: dict[str, Task] = {}
+    """SQLAlchemy database data access layer for Task."""
 
-    def get_all(self) -> list[Task]:
-        return list(self.__store.values())
+    def __init__(self, session: AsyncSession):
+        self.session = session
 
-    def get_by_id(self, task_id: str) -> Task | None:
-        return self.__store.get(task_id)
+    async def get_all(self) -> list[Task]:
+        result = await self.session.execute(select(Task))
+        return list(result.scalars().all())
 
-    def create(self, task: Task) -> Task:
-        self.__store[task.id] = task
+    async def get_by_id(self, task_id: str) -> Task | None:
+        result = await self.session.execute(select(Task).where(Task.id == task_id))
+        return result.scalar_one_or_none()
+
+    async def create(self, task: Task) -> Task:
+        self.session.add(task)
         return task
 
-    def update(self, task_id: str, data: dict) -> Task | None:
-        task = self.__store.get(task_id)
-
+    async def update(self, task_id: str, data: dict) -> Task | None:
+        task = await self.get_by_id(task_id)
         if task is None:
             return None
 
@@ -25,11 +31,9 @@ class TaskRepository:
         task.description = data.get("description", task.description)
         return task
 
-    def delete(self, task_id: str) -> Task | None:
-        task = self.__store.get(task_id)
-
-        if task is None:
-            return None
-
-        del self.__store[task_id]
-        return task
+    async def delete(self, task_id: str) -> Task | None:
+        task = await self.get_by_id(task_id)
+        if task is not None:
+            await self.session.delete(task)
+            return task
+        return None

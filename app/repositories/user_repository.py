@@ -1,36 +1,37 @@
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.models.user import User
 
 
 class UserRepository:
-    """In-memory storage for User objects using a dict keyed by user id."""
+    """SQLAlchemy database data access layer for User."""
 
-    def __init__(self):
-        self._store: dict[str, User] = {}
+    def __init__(self, session: AsyncSession):
+        self.session = session
 
-    def get_all(self) -> list[User]:
-        return list(self._store.values())
+    async def get_all(self) -> list[User]:
+        result = await self.session.execute(select(User))
+        return list(result.scalars().all())
 
-    def get_by_id(self, user_id: str) -> User | None:
-        return self._store.get(user_id)
+    async def get_by_id(self, user_id: str) -> User | None:
+        result = await self.session.execute(select(User).where(User.id == user_id))
+        return result.scalar_one_or_none()
 
-    def get_by_username(self, username: str) -> User | None:
-        for user in self._store.values():
-            if user.username == username:
-                return user
-        return None
+    async def get_by_username(self, username: str) -> User | None:
+        result = await self.session.execute(select(User).where(User.username == username))
+        return result.scalar_one_or_none()
 
-    def get_by_email(self, email: str) -> User | None:
-        for user in self._store.values():
-            if user.email == email:
-                return user
-        return None
+    async def get_by_email(self, email: str) -> User | None:
+        result = await self.session.execute(select(User).where(User.email == email))
+        return result.scalar_one_or_none()
 
-    def create(self, user: User) -> User:
-        self._store[user.id] = user
+    async def create(self, user: User) -> User:
+        self.session.add(user)
         return user
 
-    def update(self, user_id: str, data: dict) -> User | None:
-        user = self._store.get(user_id)
+    async def update(self, user_id: str, data: dict) -> User | None:
+        user = await self.get_by_id(user_id)
         if user is None:
             return None
         for key, value in data.items():
@@ -38,8 +39,9 @@ class UserRepository:
                 setattr(user, key, value)
         return user
 
-    def delete(self, user_id: str) -> bool:
-        if user_id in self._store:
-            del self._store[user_id]
+    async def delete(self, user_id: str) -> bool:
+        user = await self.get_by_id(user_id)
+        if user is not None:
+            await self.session.delete(user)
             return True
         return False

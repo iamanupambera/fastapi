@@ -8,39 +8,36 @@ from app.schemas.task import CreateTask, UpdateTask
 
 
 class TaskService:
+    """Business logic layer for task operations."""
+
     def __init__(self, repository: TaskRepository):
         self.repository = repository
 
-    def get_all_task(self) -> list[Task]:
-        return self.repository.get_all()
+    async def get_all_task(self) -> list[Task]:
+        return await self.repository.get_all()
 
-    def create(self, data: CreateTask) -> Task:
+    async def create(self, data: CreateTask) -> Task:
         task_id = str(uuid4())
-
         task = Task(id=task_id, title=data.title, description=data.description)
+        return await self.repository.create(task)
 
-        return self.repository.create(task)
-
-    def get_by_id(self, task_id: str) -> Task:
-        task = self.repository.get_by_id(task_id)
-
+    async def get_by_id(self, task_id: str) -> Task:
+        task = await self.repository.get_by_id(task_id)
         if task is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail=f"Task with id '{task_id}' not found"
             )
-
         return task
 
-    def update(self, task_id: str, data: UpdateTask) -> Task:
+    async def update(self, task_id: str, data: UpdateTask) -> Task:
         # Ensure task exists
-        self.get_by_id(task_id)
+        await self.get_by_id(task_id)
 
         update_data = data.model_dump(exclude_unset=True)
-
-        task = self.repository.update(task_id, update_data)
+        task = await self.repository.update(task_id, update_data)
         return task
 
-    def delete(self, task_id: str) -> None:
+    async def delete(self, task_id: str) -> None:
         # Ensure task exists
-        self.get_by_id(task_id)
-        self.repository.delete(task_id)
+        await self.get_by_id(task_id)
+        await self.repository.delete(task_id)

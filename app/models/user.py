@@ -1,13 +1,20 @@
-class User:
-    """In-memory user domain model."""
+from sqlalchemy import String
+from sqlalchemy.orm import Mapped, mapped_column
 
-    def __init__(self, id: str, username: str, email: str, full_name: str | None = None):
-        self.id = id
-        self.username = username
-        self.email = email
-        self.full_name = full_name
+from app.core.database import Base
 
-    def __repr__(self):
+
+class User(Base):
+    """User database model."""
+
+    __tablename__ = "fastapi_users"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    username: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True)
+    email: Mapped[str] = mapped_column(String(100), unique=True, nullable=False, index=True)
+    full_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+
+    def __repr__(self) -> str:
         return f"<User(id='{self.id}', username='{self.username}', email='{self.email}')>"
 
     def to_dict(self) -> dict:

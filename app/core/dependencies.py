@@ -3,32 +3,38 @@ Dependency injection module.
 
 Equivalent to NestJS: DI Container / Module providers
 Uses FastAPI's Depends() system for clean dependency injection.
-Replaces module-level singletons with injectable dependencies.
+Injects database sessions, repositories, and services per request.
 """
 
-from functools import lru_cache
+from fastapi import Depends
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.database import get_db
 from app.repositories.task_repository import TaskRepository
 from app.repositories.user_repository import UserRepository
 from app.services.task_service import TaskService
 from app.services.user_service import UserService
 
 
-@lru_cache
-def get_user_repository() -> UserRepository:
-    """Singleton UserRepository — injected via Depends()."""
-    return UserRepository()
+def get_user_repository(session: AsyncSession = Depends(get_db)) -> UserRepository:
+    """Injects UserRepository with active database session."""
+    return UserRepository(session)
 
 
-def get_user_service() -> UserService:
-    """UserService with injected repository — mirrors NestJS constructor injection."""
-    return UserService(get_user_repository())
+def get_user_service(
+    repository: UserRepository = Depends(get_user_repository),
+) -> UserService:
+    """Injects UserService with repository dependency."""
+    return UserService(repository)
 
 
-@lru_cache
-def get_task_repository() -> TaskRepository:
-    return TaskRepository()
+def get_task_repository(session: AsyncSession = Depends(get_db)) -> TaskRepository:
+    """Injects TaskRepository with active database session."""
+    return TaskRepository(session)
 
 
-def get_task_service() -> TaskService:
-    return TaskService(get_task_repository())
+def get_task_service(
+    repository: TaskRepository = Depends(get_task_repository),
+) -> TaskService:
+    """Injects TaskService with repository dependency."""
+    return TaskService(repository)

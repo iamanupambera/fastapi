@@ -42,6 +42,21 @@ class Settings(BaseSettings):
     # Trusted Hosts (comma-separated, empty = allow all)
     TRUSTED_HOSTS: str = ""
 
+    # Database URL
+    DATABASE_URL: str
+
+    @property
+    def async_database_url(self) -> str:
+        url = self.DATABASE_URL
+        if url.startswith("mysql://"):
+            url = url.replace("mysql://", "mysql+aiomysql://", 1)
+
+        # Strip query parameters like ssl-mode=REQUIRED as we pass SSL args via connect_args
+        if "?" in url:
+            url = url.split("?")[0]
+
+        return url
+
     @property
     def is_production(self) -> bool:
         return self.APP_ENV.lower() == "production"
